@@ -48,14 +48,14 @@ export let deleteUser = async (req, res) => {
 
 export let updateUser = async (req, res) => {
   try {
-    const { name, email } = req.body;
-    if (!name || !email) {
+    const { name, email,age } = req.body;
+    if (!name || !email || !age) {
       return res
         .status(400)
         .json({ msg: "email and password is required to update" });
     }
-    let updateuser = await User.findBy(req.params.id, 
-        { name, email });
+    let updateUser = await User.findByIdAndUpdate(req.params.id, 
+        { name, email,age });
         if(!updateUser) return res.status(404).json({ msg: "User not found" });
         res.status(201).json({msg:"user updated sucessfully",updateUser})
   } catch (error) {
@@ -110,5 +110,38 @@ export let ageStats= async (req,res)=>{
     res.status(200).json(result)
   } catch (error) {
     
+  }
+}
+
+export let agePaginated=async(req,res)=>{
+  try {
+    let {type}=req.query;
+    let limit=Number(req.query.limit)||0
+    let page=Number(req.query.page)||0
+    let skip=(page -1)*limit
+
+    const matchAge= type === "under" ?{age:{$lt:18}}:{age:{$gte:18}};
+
+    const result= await User.aggregate([
+      {$match:matchAge},
+      {
+      $facet:{
+        data:[
+          {$skip:skip},
+          {$limit:limit},
+          {$project:{password:0}}
+        ],
+        totalCount:[{$count:"count"}]
+      }
+    }
+    ])
+    res.status(200).json({
+      page,
+      limit,
+      totalUsers:result[0].totalCount[0]?.count || 0,
+      users: result[0].data
+    })
+  } catch (error) {
+     res.status(500).json({ msg: error.message });
   }
 }

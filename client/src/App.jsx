@@ -4,6 +4,8 @@ import Contact from "./pages/contact";
 import Stats from "./pages/stats";
 import Users from "./pages/crud";
 import { BrowserRouter as Router, Route, Link, Routes } from "react-router-dom";
+import Signup from "./pages/signup"
+import Search from "./pages/Posts";
 function App() {
   return (
     <>
@@ -31,6 +33,8 @@ function App() {
           <Route path="/prime" element={<Prime />}></Route>
           <Route path="/stats" element={<Stats />}></Route>
           <Route path="/dash" element={<Users/>}></Route>
+          <Route path="/signup" element={<Signup/>} ></Route>
+          <Route path="/post" element={<Search/>}></Route>
         </Routes>
       </Router>
     </>
